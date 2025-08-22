@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>批量图片打码工具</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="title-section">
+                    <h1>智能批量图片打码工具</h1>
+                    <p>支持AI智能识别和图片标注打码</p>
+                </div>
+                <div class="header-actions">
+                    <button class="settings-btn" id="settingsBtn">
+                        <svg class="settings-icon" viewBox="0 0 24 24">
+                            <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11.03L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11.03C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" />
+                        </svg>
+                        设置
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- 上传区域 -->
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-content">
+                        <svg class="upload-icon" viewBox="0 0 24 24">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+                        </svg>
+                        <h3>拖拽图片到此处或点击选择</h3>
+                        <p>支持 JPG、PNG、GIF 格式</p>
+                        <button class="select-btn" id="selectBtn">选择图片</button>
+                    </div>
+                    <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+                </div>
+            </section>
+
+            <!-- 图片预览和设置区域 -->
+            <section class="preview-section" id="previewSection" style="display: none;">
+                <div class="settings-panel">
+                    <h3>打码设置</h3>
+                    <div class="setting-group">
+                        <label>打码模式:</label>
+                        <div class="mode-selection">
+                            <input type="radio" id="manualMode" name="mosaicMode" value="manual" checked>
+                            <label for="manualMode">手动选择</label>
+                            <input type="radio" id="aiMode" name="mosaicMode" value="ai">
+                            <label for="aiMode">AI智能识别</label>
+                        </div>
+                    </div>
+                    <div class="setting-group" id="manualSettings">
+                        <label>图片标注打码:</label>
+                        <div class="annotation-info">
+                            <p>📝 在预览图片上直接点击和拖拽来选择打码区域</p>
+                            <div class="annotation-controls">
+                                <button class="annotation-btn" id="startAnnotationBtn">开始标注</button>
+                                <button class="annotation-btn secondary" id="clearAnnotationsBtn">清除标注</button>
+                            </div>
+                        </div>
+                        <div class="regions-list" id="regionsList">
+                            <h4>标注区域列表</h4>
+                            <div class="regions-container" id="regionsContainer">
+                                <!-- 区域列表将在这里动态生成 -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="setting-group" id="aiSettings" style="display: none;">
+                        <label>AI识别类型:</label>
+                        <div class="ai-options">
+                            <label><input type="checkbox" id="detectNames" checked> 人名</label>
+                            <label><input type="checkbox" id="detectAddresses" checked> 地址</label>
+                            <label><input type="checkbox" id="detectPhones" checked> 电话号码</label>
+                            <label><input type="checkbox" id="detectEmails" checked> 邮箱地址</label>
+                            <label><input type="checkbox" id="detectIdCards" checked> 身份证号</label>
+                        </div>
+                        <button type="button" class="analyze-btn" id="analyzeBtn">AI分析图片</button>
+                        <div class="detected-regions" id="detectedRegions"></div>
+                    </div>
+                    <div class="setting-group">
+                        <label>马赛克强度:</label>
+                        <input type="range" id="mosaicStrength" min="5" max="50" value="20">
+                        <span id="strengthValue">20</span>
+                    </div>
+                    <div class="setting-group">
+                        <label>输出格式:</label>
+                        <select id="outputFormat">
+                            <option value="png">PNG</option>
+                            <option value="jpg">JPG</option>
+                        </select>
+                    </div>
+                    <button class="process-btn" id="processBtn">开始批量处理</button>
+                </div>
+
+                <div class="preview-area">
+                    <h3>图片预览</h3>
+                    <div class="preview-container" id="previewContainer">
+                        <!-- 预览图片将在这里显示 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 处理进度 -->
+            <section class="progress-section" id="progressSection" style="display: none;">
+                <h3>处理进度</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="progressText">0 / 0</p>
+            </section>
+
+            <!-- 下载区域 -->
+            <section class="download-section" id="downloadSection" style="display: none;">
+                <h3>处理完成</h3>
+                <p>所有图片已处理完成，点击下载按钮获取处理后的图片</p>
+                <button class="download-btn" id="downloadBtn">下载所有图片</button>
+                <button class="reset-btn" id="resetBtn">重新开始</button>
+            </section>
+        </main>
+    </div>
+
+    <!-- 设置模态框 -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>设置</h2>
+                <button class="close-btn" id="closeSettingsBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                 <div class="settings-tabs">
+                     <button class="tab-btn active" data-tab="general">常规设置</button>
+                     <button class="tab-btn" data-tab="ai">AI模型配置</button>
+                 </div>
+                 
+                 <div class="tab-content active" id="generalTab">
+                     <div class="setting-item">
+                         <label>默认马赛克强度:</label>
+                         <input type="range" id="defaultMosaicStrength" min="5" max="50" value="20">
+                         <span id="defaultStrengthValue">20</span>
+                     </div>
+                     <div class="setting-item">
+                         <label>默认输出格式:</label>
+                         <select id="defaultOutputFormat">
+                             <option value="png">PNG</option>
+                             <option value="jpg">JPG</option>
+                         </select>
+                     </div>
+                     <div class="setting-item">
+                         <label>自动保存设置:</label>
+                         <input type="checkbox" id="autoSaveSettings" checked>
+                     </div>
+                 </div>
+                 
+                 <div class="tab-content" id="aiTab">
+                     <div class="setting-item">
+                         <label>选择大模型:</label>
+                         <select id="aiModelSelect">
+                                    <option value="openai">OpenAI GPT-4 Vision</option>
+                                    <option value="claude">Claude 3 Vision</option>
+                                    <option value="gemini">Google Gemini Pro Vision</option>
+                                    <option value="qwen">阿里云通义千问VL</option>
+                                    <option value="ernie">百度文心一言</option>
+                                    <option value="hunyuan">腾讯混元</option>
+                                    <option value="zhipu">智谱AI GLM-4V</option>
+                                    <option value="moonshot">月之暗面 Kimi</option>
+                                    <option value="yi">零一万物 Yi-Vision</option>
+                                    <option value="doubao">字节跳动豆包</option>
+                                    <option value="spark">科大讯飞星火</option>
+                                    <option value="minimax">MiniMax</option>
+                                    <option value="deepseek">DeepSeek</option>
+                                    <option value="sensetime">商汤日日新</option>
+                                    <option value="custom">自定义API</option>
+                                </select>
+                     </div>
+                     <div class="setting-item">
+                         <label>API密钥:</label>
+                         <input type="password" id="apiKey" placeholder="请输入您的API密钥">
+                         <button type="button" class="toggle-password" id="toggleApiKey">👁️</button>
+                     </div>
+                     <div class="setting-item" id="customApiSettings" style="display: none;">
+                         <label>自定义API地址:</label>
+                         <input type="url" id="customApiUrl" placeholder="https://api.example.com/v1/vision">
+                     </div>
+                     <div class="setting-item">
+                         <label>API测试:</label>
+                         <button type="button" class="test-api-btn" id="testApiBtn">测试连接</button>
+                         <span class="api-status" id="apiStatus"></span>
+                     </div>
+                     <div class="setting-item">
+                         <label>识别语言:</label>
+                         <select id="recognitionLanguage">
+                             <option value="zh-cn">中文</option>
+                             <option value="en">English</option>
+                             <option value="auto">自动检测</option>
+                         </select>
+                     </div>
+                 </div>
+             </div>
+            <div class="modal-footer">
+                <button class="btn secondary" id="resetSettingsBtn">重置</button>
+                <button class="btn primary" id="saveSettingsBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片放大模态框 -->
+    <div id="imageModal" class="modal image-modal">
+        <div class="image-modal-content">
+            <div class="image-modal-header">
+                <h3>图片标注</h3>
+                <div class="image-modal-controls">
+                    <button id="modalStartAnnotationBtn" class="btn btn-primary">开始标注</button>
+                    <button id="modalClearAnnotationsBtn" class="btn btn-secondary">清除标注</button>
+                    <button id="closeImageModalBtn" class="btn btn-secondary">关闭</button>
+                </div>
+            </div>
+            <div class="image-modal-body">
+                <div id="modalImageContainer" class="modal-image-container">
+                    <img id="modalImage" class="modal-image" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

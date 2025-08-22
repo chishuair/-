@@ -1,0 +1,71 @@
+# 批量图片打码工具 - 快速部署说明
+
+## 服务器信息
+服务器IP: 43.138.100.210
+用户名: root
+密码: Cs881128.
+访问端口: 8080
+
+## 部署步骤（3分钟完成）
+
+### 步骤1: 上传文件
+方法A - 使用SCP命令:
+scp index.html script.js styles.css README.md root@43.138.100.210:/tmp/
+
+方法B - 使用SFTP:
+sftp root@43.138.100.210
+put index.html
+put script.js  
+put styles.css
+put README.md
+quit
+
+方法C - 使用FTP工具（FileZilla等）:
+主机: 43.138.100.210
+用户: root
+密码: Cs881128.
+端口: 22
+
+### 步骤2: 连接服务器
+ssh root@43.138.100.210
+# 输入密码: Cs881128.
+
+### 步骤3: 部署应用
+# 创建目录
+mkdir -p /var/www/image-mosaic-tool
+cd /var/www/image-mosaic-tool
+
+# 移动文件
+mv /tmp/*.html /tmp/*.js /tmp/*.css /tmp/*.md .
+
+# 安装Python3（如果需要）
+apt update && apt install -y python3
+
+# 开放端口
+ufw allow 8080
+
+# 启动服务
+python3 -m http.server 8080
+
+### 步骤4: 访问应用
+浏览器打开: http://43.138.100.210:8080
+
+## 后台运行（可选）
+# 后台运行服务
+nohup python3 -m http.server 8080 > server.log 2>&1 &
+
+## 故障排除
+1. 连接失败 → 检查密码和网络
+2. 端口被占用 → 使用其他端口: python3 -m http.server 8081
+3. 防火墙阻止 → 临时关闭: ufw disable
+
+## 文件清单
+✅ index.html - 主页面
+✅ script.js - 核心功能
+✅ styles.css - 样式文件
+✅ README.md - 说明文档
+✅ deploy.sh - 自动部署脚本
+✅ 部署指南.md - 详细部署说明
+✅ 快速部署.txt - 本文件
+
+完成后即可使用批量图片打码工具的所有功能！
